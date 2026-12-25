@@ -1,0 +1,2314 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mandıra Yönetim Paneli — Şarkışla / Sivas</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --primary: #0f766e;
+      --primary-hover: #0d5d56;
+      --primary-light: #ccfbf1;
+      --blue: #2563eb;
+      --blue-light: #dbeafe;
+      --amber: #d97706;
+      --amber-light: #fef3c7;
+      --green: #16a34a;
+      --green-light: #dcfce7;
+      --red: #dc2626;
+      --red-light: #fee2e2;
+      --radius: 14px;
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 14px;
+      line-height: 1.45;
+    }
+
+    /* Üst Başlık */
+    .app-header {
+      background: linear-gradient(135deg, #0f172a 0%, #0f766e 100%);
+      color: #fff;
+      padding: 14px 16px;
+      box-shadow: 0 2px 12px rgba(15, 23, 42, 0.18);
+    }
+    .header-inner {
+      max-width: 1320px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-icon {
+      width: 42px; height: 42px; border-radius: 12px;
+      background: rgba(255, 255, 255, 0.16);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 22px; flex-shrink: 0;
+    }
+    .brand h1 { margin: 0; font-size: 17px; font-weight: 700; }
+    .brand-sub { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 2px; font-size: 12px; opacity: 0.92; }
+    .offline-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: rgba(34, 197, 94, 0.22);
+      border: 1px solid rgba(134, 239, 172, 0.5);
+      color: #dcfce7;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .header-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+    /* Sekme Çubuğu */
+    .tabs-bar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      overflow-x: auto;
+    }
+    .tabs-inner {
+      max-width: 1320px;
+      margin: 0 auto;
+      display: flex;
+      gap: 6px;
+      padding: 8px 12px;
+      min-width: max-content;
+    }
+    .tab-btn {
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      padding: 9px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+    .tab-btn:hover { background: var(--surface-alt); color: var(--text); }
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+      box-shadow: 0 2px 8px rgba(15, 118, 110, 0.25);
+    }
+
+    /* İçerik Alanı */
+    .container { max-width: 1320px; margin: 0 auto; padding: 16px; }
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+
+    /* Kartlar & Izgara */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow);
+    }
+    .card-title {
+      margin: 0 0 14px;
+      font-size: 15px;
+      font-weight: 700;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+    .grid-5 { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+    .map-layout { display: grid; grid-template-columns: 2fr 1fr; gap: 12px; }
+
+    @media (max-width: 960px) {
+      .grid-4, .grid-5 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .map-layout { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 680px) {
+      .grid-3, .grid-2, .grid-4, .grid-5 { grid-template-columns: 1fr; }
+      .header-inner { flex-direction: column; align-items: flex-start; }
+    }
+
+    /* KPI Kartları */
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .kpi-label { font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.03em; }
+    .kpi-value { font-size: 26px; font-weight: 800; line-height: 1.1; }
+    .kpi-sub { font-size: 12px; color: var(--muted); }
+    .kpi-teal { border-left: 4px solid var(--primary); }
+    .kpi-amber { border-left: 4px solid var(--amber); }
+    .kpi-blue { border-left: 4px solid var(--blue); }
+
+    /* Form Elemanları */
+    .form-group { margin-bottom: 12px; }
+    .form-group label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 5px; }
+    .form-control {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      font-size: 14px;
+      background: #fff;
+      color: var(--text);
+      outline: none;
+    }
+    .form-control:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.14);
+    }
+
+    /* Butonlar */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: 1px solid transparent;
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 8px; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-blue { background: var(--blue); color: #fff; }
+    .btn-blue:hover { background: #1d4ed8; }
+    .btn-success { background: var(--green); color: #fff; }
+    .btn-success:hover { background: #15803d; }
+    .btn-danger { background: var(--red); color: #fff; }
+    .btn-danger:hover { background: #b91c1c; }
+    .btn-outline { background: #fff; border-color: #cbd5e1; color: var(--text); }
+    .btn-outline:hover { background: var(--surface-alt); }
+    .btn-ghost { background: rgba(255,255,255,0.16); border-color: rgba(255,255,255,0.3); color: #fff; }
+    .btn-ghost:hover { background: rgba(255,255,255,0.28); }
+
+    /* Rozetler */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .badge-teal { background: var(--primary-light); color: #115e59; }
+    .badge-blue { background: var(--blue-light); color: #1e40af; }
+    .badge-amber { background: var(--amber-light); color: #92400e; }
+    .badge-green { background: var(--green-light); color: #166534; }
+    .badge-red { background: var(--red-light); color: #991b1b; }
+
+    /* Tablolar */
+    .table-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 10px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: middle; }
+    th { background: var(--surface-alt); color: var(--muted); font-weight: 700; font-size: 12px; white-space: nowrap; }
+    tr:hover td { background: #f8fafc; }
+    .empty-state { text-align: center; padding: 22px 12px; color: var(--muted); font-size: 13px; }
+    .text-red { color: var(--red); font-weight: 700; }
+    .text-green { color: var(--green); font-weight: 700; }
+
+    /* Çoklu Yem Bölümü */
+    .feed-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin: 8px 0 12px;
+    }
+    .feed-row {
+      display: grid;
+      grid-template-columns: 2fr 0.8fr 1fr 0.9fr auto;
+      gap: 8px;
+      align-items: end;
+      margin-bottom: 8px;
+      padding-bottom: 8px;
+      border-bottom: 1px dashed #cbd5e1;
+    }
+    .feed-row:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+    @media (max-width: 720px) { .feed-row { grid-template-columns: 1fr 1fr; } }
+
+    /* Grafik Çubukları */
+    .bar-row { margin-bottom: 10px; }
+    .bar-head { display: flex; justify-content: space-between; font-size: 13px; font-weight: 600; margin-bottom: 4px; gap: 8px; }
+    .bar-track { width: 100%; height: 18px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
+    .bar-fill { height: 100%; background: linear-gradient(90deg, #0f766e, #14b8a6); border-radius: 999px; }
+
+    /* 2-Adımlı Satır İçi Silme Onayı */
+    .confirm-inline { display: inline-flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+    .confirm-label { font-size: 11px; font-weight: 700; color: var(--red); margin-right: 2px; }
+
+    /* Özet Şeridi */
+    .summary-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+    }
+
+    /* Modallar */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.58);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 99999;
+    }
+    .modal-card {
+      background: #fff;
+      width: 100%;
+      max-width: 560px;
+      max-height: 90vh;
+      overflow-y: auto;
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.28);
+    }
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      gap: 8px;
+    }
+    .modal-header h3 { margin: 0; font-size: 16px; font-weight: 700; }
+
+    /* Harita */
+    #mainMap, #pickerMap {
+      width: 100%;
+      height: 420px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #e2e8f0;
+    }
+    #pickerMap { height: 320px; }
+    .map-side-list {
+      max-height: 420px;
+      overflow-y: auto;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--surface-alt);
+      padding: 10px;
+    }
+    .map-side-item {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      margin-bottom: 8px;
+      cursor: pointer;
+    }
+    .map-side-item:last-child { margin-bottom: 0; }
+    .map-side-item:hover { border-color: var(--primary); }
+
+    /* Toast Bildirimleri */
+    .toast-box {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      z-index: 100500;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-width: 320px;
+    }
+    .toast-item {
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.25);
+    }
+    .toast-success { background: #15803d; }
+    .toast-error { background: #b91c1c; }
+
+    /* Makbuz Yazdırma */
+    @media print {
+      body * { visibility: hidden; }
+      #receiptPrintArea, #receiptPrintArea * { visibility: visible; }
+      #receiptPrintArea {
+        position: fixed;
+        left: 0;
+        top: 0;
+        width: 100%;
+        background: #fff;
+        padding: 20px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ÜST BAŞLIK -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon">🥛</div>
+        <div>
+          <h1>Mandıra Yönetim Paneli — Şarkışla / Sivas</h1>
+          <div class="brand-sub">
+            <span class="offline-pill">● Çevrimdışı Hazır (Yerel Kayıt)</span>
+            <span>Süt, Yem, Devreden Bakiye &amp; Üretim Takibi</span>
+          </div>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button type="button" class="btn btn-ghost btn-sm" onclick="window.exportAllCsv()">📥 Tüm Rapor (CSV)</button>
+        <button type="button" class="btn btn-ghost btn-sm" onclick="window.exportJsonBackup()">💾 Yedek İndir (JSON)</button>
+        <button type="button" class="btn btn-ghost btn-sm" onclick="window.triggerJsonImport()">📂 Yedek Yükle (JSON)</button>
+        <input type="file" id="jsonImportInput" accept=".json,application/json" style="display:none;" onchange="window.handleJsonImport(event)" />
+      </div>
+    </div>
+  </header>
+
+  <!-- 5 SEKMELİ MENÜ -->
+  <nav class="tabs-bar" aria-label="Ana Sekmeler">
+    <div class="tabs-inner">
+      <button type="button" class="tab-btn active" data-tab="tab-ozet" onclick="window.switchTab('tab-ozet')">📊 Özet Paneli</button>
+      <button type="button" class="tab-btn" data-tab="tab-mustahsil-kayit" onclick="window.switchTab('tab-mustahsil-kayit')">👤 Müstahsil Kayıt</button>
+      <button type="button" class="tab-btn" data-tab="tab-mustahsil-yem" onclick="window.switchTab('tab-mustahsil-yem')">🥛 Müstahsil &amp; Yem</button>
+      <button type="button" class="tab-btn" data-tab="tab-odeme-cari" onclick="window.switchTab('tab-odeme-cari')">💰 Ödeme &amp; Cari</button>
+      <button type="button" class="tab-btn" data-tab="tab-harita" onclick="window.switchTab('tab-harita')">🗺️ Müstahsil Haritası</button>
+    </div>
+  </nav>
+
+  <main class="container">
+
+    <!-- 1. SEKME: ÖZET PANELİ -->
+    <section id="tab-ozet" class="tab-pane active">
+      <div class="grid-3" style="margin-bottom:16px;">
+        <div class="kpi-card kpi-teal">
+          <div class="kpi-label">Son Gün Toplanan Süt</div>
+          <div class="kpi-value" id="kpiLastDayMilk">0,0 Lt</div>
+          <div class="kpi-sub" id="kpiLastDayDate">Kayıt yok</div>
+        </div>
+        <div class="kpi-card kpi-amber">
+          <div class="kpi-label">Bekleyen Yem Siparişi</div>
+          <div class="kpi-value" id="kpiPendingFeed">0</div>
+          <div class="kpi-sub" id="kpiPendingFeedBags">0 torba teslim bekliyor</div>
+        </div>
+        <div class="kpi-card kpi-blue">
+          <div class="kpi-label">Kayıtlı Müstahsil</div>
+          <div class="kpi-value" id="kpiFarmerCount">0</div>
+          <div class="kpi-sub">Aktif üretici sayısı</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">
+          <span>Köy Bazlı Süt Toplama Grafiği (Lt)</span>
+          <span id="villageChartBadge" class="badge badge-blue"></span>
+        </h2>
+
+        <div style="background:var(--surface-alt);border:1px solid var(--border);border-radius:12px;padding:12px;margin-bottom:14px;">
+          <div class="grid-2" style="gap:10px;margin-bottom:10px;">
+            <div class="form-group" style="margin:0;">
+              <label for="chartStartDate">Başlangıç</label>
+              <input type="date" id="chartStartDate" class="form-control" onchange="window.renderVillageChart()" />
+            </div>
+            <div class="form-group" style="margin:0;">
+              <label for="chartEndDate">Bitiş</label>
+              <input type="date" id="chartEndDate" class="form-control" onchange="window.renderVillageChart()" />
+            </div>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;">
+            <div style="display:flex;flex-wrap:wrap;gap:6px;">
+              <button type="button" class="btn btn-outline btn-sm" onclick="window.setVillageChartRange('today')">Bugün</button>
+              <button type="button" class="btn btn-outline btn-sm" onclick="window.setVillageChartRange('last7')">Son 7 Gün</button>
+              <button type="button" class="btn btn-outline btn-sm" onclick="window.setVillageChartRange('month')">Bu Ay</button>
+              <button type="button" class="btn btn-outline btn-sm" onclick="window.setVillageChartRange('all')">Tümü</button>
+            </div>
+            <div style="font-size:13px;font-weight:700;color:var(--primary);" id="villageChartTotal">Dönem Toplamı: 0,0 Lt</div>
+          </div>
+        </div>
+
+        <div id="villageChartBody">
+          <div class="empty-state">Seçili tarih aralığında süt alımı bulunamadı.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. SEKME: MÜSTAHSİL KAYIT -->
+    <section id="tab-mustahsil-kayit" class="tab-pane">
+      <div class="card">
+        <h2 class="card-title">
+          <span id="farmerFormTitle">Yeni Müstahsil Ekle</span>
+          <button type="button" id="farmerCancelEditBtn" class="btn btn-outline btn-sm" style="display:none;" onclick="window.resetFarmerForm()">Vazgeç</button>
+        </h2>
+        <form id="farmerForm" onsubmit="return window.saveFarmer(event);">
+          <input type="hidden" id="farmerEditId" value="" />
+          <input type="hidden" id="fLat" value="" />
+          <input type="hidden" id="fLng" value="" />
+          <div class="grid-4">
+            <div class="form-group">
+              <label for="fName">Ad Soyad *</label>
+              <input type="text" id="fName" class="form-control" placeholder="Örn: Ahmet Yılmaz" required />
+            </div>
+            <div class="form-group">
+              <label for="fVillage">Köy / Mahalle *</label>
+              <input type="text" id="fVillage" class="form-control" placeholder="Örn: Cemel" required />
+            </div>
+            <div class="form-group">
+              <label for="fPhone">Telefon</label>
+              <input type="tel" id="fPhone" class="form-control" placeholder="05XX XXX XX XX" />
+            </div>
+            <div class="form-group">
+              <label for="fMilkPrice">Kişiye Özel Süt Birim Fiyatı (₺/Lt) *</label>
+              <input type="number" step="0.01" min="0" id="fMilkPrice" class="form-control" value="18.00" required />
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="fNote">Not (Opsiyonel)</label>
+            <input type="text" id="fNote" class="form-control" placeholder="Örn: Güğüm sayısı, özel ödeme anlaşması..." />
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:4px;">
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-outline" onclick="window.openLocationPicker()">📍 Haritadan Konum Seç</button>
+              <span id="fLocBadge" style="font-size:12px;color:var(--muted);">Konum seçilmedi</span>
+            </div>
+            <button type="submit" class="btn btn-primary" id="farmerSubmitBtn">Müstahsil Kaydet</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">
+          <span>Müstahsil Ana Listesi</span>
+          <span id="farmerListCount" class="badge badge-teal">0 Kayıt</span>
+        </h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Ad Soyad</th>
+                <th>Köy</th>
+                <th>Telefon</th>
+                <th>Özel Süt Fiyatı</th>
+                <th>Konum</th>
+                <th>Not</th>
+                <th style="text-align:right;">İşlem</th>
+              </tr>
+            </thead>
+            <tbody id="farmerTableBody">
+              <tr><td colspan="7" class="empty-state">Henüz müstahsil eklenmedi.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. SEKME: MÜSTAHSİL & YEM -->
+    <section id="tab-mustahsil-yem" class="tab-pane">
+      <!-- Günlük Süt Alma & Yem Siparişi / Teslimi -->
+      <div class="card">
+        <h2 class="card-title">
+          <span>Günlük Süt Alma &amp; Yem Siparişi / Teslimi</span>
+          <span class="badge badge-teal">Saat otomatik kaydedilir</span>
+        </h2>
+        <form id="milkForm" onsubmit="return window.saveMilkEntry(event);">
+          <div class="grid-4">
+            <div class="form-group">
+              <label for="milkDate">Tarih *</label>
+              <input type="date" id="milkDate" class="form-control" required onchange="window.renderDailyMilk()" />
+            </div>
+            <div class="form-group">
+              <label for="milkProducer">Müstahsil *</label>
+              <select id="milkProducer" class="form-control" required onchange="window.onMilkProducerChange()"></select>
+            </div>
+            <div class="form-group">
+              <label for="milkLiters">Süt (Lt) *</label>
+              <input type="number" step="0.1" min="0" id="milkLiters" class="form-control" placeholder="0" required />
+            </div>
+            <div class="form-group">
+              <label for="milkPrice">Birim Fiyat (₺/Lt) *</label>
+              <input type="number" step="0.01" min="0" id="milkPrice" class="form-control" value="18.00" required />
+            </div>
+          </div>
+
+          <div class="feed-box">
+            <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;">
+              <strong style="font-size:13px;">🌾 Yem Siparişi / Teslimi (İsteğe Bağlı)</strong>
+              <div style="display:flex;flex-wrap:wrap;gap:6px;">
+                <button type="button" class="btn btn-outline btn-sm" onclick="window.addFeedRow()">+ Başka Yem Ekle</button>
+                <button type="button" class="btn btn-blue btn-sm" onclick="window.openNewFeedModal()">+ Yeni Yem Markası Ekle</button>
+                <button type="button" id="toggleFeedOrderBtn" class="btn btn-outline btn-sm" onclick="window.toggleFeedOrderCollapse()" aria-expanded="true">Küçült</button>
+              </div>
+            </div>
+            <div id="feedOrderBody">
+              <div id="feedRowsContainer"></div>
+              <div class="grid-2" style="margin-top:10px;align-items:end;">
+                <div class="form-group" style="margin:0;">
+                  <label for="feedStatus">Yem Durumu</label>
+                  <select id="feedStatus" class="form-control">
+                    <option value="delivered">Hemen Teslim Edildi</option>
+                    <option value="pending">Sipariş Verildi / Bekliyor</option>
+                  </select>
+                </div>
+                <div style="text-align:right;font-size:13px;font-weight:700;">
+                  Toplam Yem: <span id="feedOrderTotalBags">0</span> Torba / <span id="feedOrderTotalTL">0,00</span> ₺
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid-2" style="align-items:end;">
+            <div class="form-group" style="margin:0;">
+              <label for="milkNote">Not (Opsiyonel)</label>
+              <input type="text" id="milkNote" class="form-control" placeholder="Örn: Akşam sütü, yem kamyonla gidecek..." />
+            </div>
+            <div style="display:flex;justify-content:flex-end;">
+              <button type="submit" class="btn btn-primary">💾 Süt / Yem Kaydını Kaydet</button>
+            </div>
+          </div>
+        </form>
+      </div>
+
+      <!-- O Günün Süt Alımları -->
+      <div class="card" id="dailyMilkCard">
+        <h2 class="card-title">
+          <span>O Günün Süt Alımları</span>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-success btn-sm" onclick="window.exportDailyCsv()">📥 Seçili Günün Raporu (CSV)</button>
+            <button type="button" id="dailyMilkToggleBtn" class="btn btn-outline btn-sm" onclick="window.toggleDailyMilkCollapse()" aria-expanded="true">Küçült</button>
+          </div>
+        </h2>
+        <div class="summary-strip">
+          <div style="font-size:13px;color:var(--muted);">
+            Seçili Gün: <strong id="dailyMilkDateText" style="color:var(--text);">-</strong>
+            &nbsp;•&nbsp;
+            <span id="dailyMilkCountText" class="badge badge-teal">0 Kayıt</span>
+          </div>
+          <div style="font-size:15px;font-weight:800;color:var(--primary);" id="dailyMilkTotalText">Toplam: 0,0 Lt</div>
+        </div>
+        <div id="dailyMilkContent">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Saat</th>
+                  <th>Müstahsil</th>
+                  <th>Köy</th>
+                  <th>Süt (Lt)</th>
+                  <th>Birim Fiyat</th>
+                  <th>Tutar</th>
+                  <th>Teslim Edilen Yemler</th>
+                  <th>Not</th>
+                  <th style="text-align:right;">İşlem</th>
+                </tr>
+              </thead>
+              <tbody id="dailyMilkBody">
+                <tr><td colspan="9" class="empty-state">Seçili güne ait süt alımı yok.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bekleyen Yem Siparişleri -->
+      <div class="card">
+        <h2 class="card-title">
+          <span>Bekleyen Yem Siparişleri</span>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <span id="pendingFeedBadge" class="badge badge-amber">0 Bekleyen</span>
+            <button type="button" id="togglePendingFeedsBtn" class="btn btn-outline btn-sm" onclick="window.togglePendingFeedsCollapse()" aria-expanded="true">Küçült</button>
+          </div>
+        </h2>
+        <div id="pendingFeedsBody">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Tarih</th>
+                  <th>Müstahsil</th>
+                  <th>Yem Kalemleri</th>
+                  <th>Toplam</th>
+                  <th>Not</th>
+                  <th style="text-align:right;">İşlem</th>
+                </tr>
+              </thead>
+              <tbody id="pendingFeedBody">
+                <tr><td colspan="6" class="empty-state">Bekleyen yem siparişi yok.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. SEKME: ÖDEME & CARİ -->
+    <section id="tab-odeme-cari" class="tab-pane">
+      <!-- Tarih Aralığına Göre Süt Alımları ve Net Ödeme Listesi (Devreden Bakiye) -->
+      <div class="card">
+        <h2 class="card-title">
+          <span>Tarih Aralığına Göre Süt Alımları ve Net Ödeme Listesi (Devreden Bakiye)</span>
+          <button type="button" class="btn btn-success btn-sm" onclick="window.exportRangeCsv()">📥 Tarih Aralığı Raporu (CSV)</button>
+        </h2>
+        <div style="background:var(--surface-alt);border:1px solid var(--border);border-radius:12px;padding:12px;margin-bottom:14px;">
+          <div class="grid-2" style="gap:10px;margin-bottom:10px;">
+            <div class="form-group" style="margin:0;">
+              <label for="rangeStart">Başlangıç Tarihi</label>
+              <input type="date" id="rangeStart" class="form-control" onchange="window.renderRangeSummary()" />
+            </div>
+            <div class="form-group" style="margin:0;">
+              <label for="rangeEnd">Bitiş Tarihi</label>
+              <input type="date" id="rangeEnd" class="form-control" onchange="window.renderRangeSummary()" />
+            </div>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;">
+            <div style="display:flex;flex-wrap:wrap;gap:6px;">
+              <button type="button" class="btn btn-outline btn-sm" onclick="window.setRangePreset('month')">Bu Ay</button>
+              <button type="button" class="btn btn-outline btn-sm" onclick="window.setRangePreset('last7')">Son 7 Gün</button>
+              <button type="button" class="btn btn-outline btn-sm" onclick="window.setRangePreset('today')">Bugün</button>
+            </div>
+            <div style="font-size:12px;color:var(--muted);">
+              Formül: <strong>Önceki Devreden + Dönem Süt − Teslim Yem − Ödenen = Net Ödenecek</strong>
+            </div>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Müstahsil</th>
+                <th>Önceki Devreden (Borç/Alacak)</th>
+                <th>Dönem Süt (Lt / ₺)</th>
+                <th>Teslim Yem (Torba / ₺)</th>
+                <th>Ödenen</th>
+                <th>Net Ödenecek / Bakiye</th>
+                <th>Durum</th>
+                <th style="text-align:right;">İşlem</th>
+              </tr>
+            </thead>
+            <tbody id="rangeSummaryBody">
+              <tr><td colspan="8" class="empty-state">Kayıtlı müstahsil veya dönem hareketi bulunamadı.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Yapılan Ödemeler Geçmişi -->
+      <div class="card">
+        <h2 class="card-title">
+          <span>Yapılan Ödemeler Geçmişi</span>
+          <span id="paymentCountBadge" class="badge badge-teal">0 Ödeme</span>
+        </h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Ödeme Tarihi</th>
+                <th>Müstahsil</th>
+                <th>Dönem</th>
+                <th>Süt (Lt)</th>
+                <th>Süt Tutarı</th>
+                <th>Yem Kesintisi</th>
+                <th>Önceki Devreden</th>
+                <th>Torba Sayısı</th>
+                <th>Ödenen Net Tutar</th>
+                <th>Not</th>
+                <th style="text-align:right;">İşlem</th>
+              </tr>
+            </thead>
+            <tbody id="paymentHistoryBody">
+              <tr><td colspan="11" class="empty-state">Henüz ödeme kaydı yok.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. SEKME: MÜSTAHSİL HARİTASI -->
+    <section id="tab-harita" class="tab-pane">
+      <div class="card">
+        <h2 class="card-title">
+          <span>Müstahsil Haritası (Şarkışla / Sivas)</span>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;">
+            <button type="button" class="btn btn-outline btn-sm" onclick="window.setMapLayer('street')">OpenStreetMap</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="window.setMapLayer('sat')">Uydu (Esri)</button>
+            <button type="button" class="btn btn-blue btn-sm" onclick="window.locateMe()">📍 Canlı Konumum</button>
+          </div>
+        </h2>
+        <div id="mapStatus" style="font-size:12px;color:var(--muted);margin-bottom:8px;">Harita sekmesi açıldığında yüklenir.</div>
+        <div class="map-layout">
+          <div id="mainMap"></div>
+          <div class="map-side-list" id="mapSideList">
+            <div class="empty-state">Konumu kayıtlı müstahsil yok.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODAL: YENİ YEM MARKASI EKLE -->
+  <div id="newFeedModal" class="modal-backdrop" onclick="if(event.target===this) window.closeNewFeedModal();">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Yeni Yem Markası Ekle</h3>
+        <button type="button" class="btn btn-outline btn-sm" onclick="window.closeNewFeedModal()">✕</button>
+      </div>
+      <form onsubmit="return window.saveNewFeed(event);">
+        <div class="grid-2">
+          <div class="form-group">
+            <label for="nfBrand">Marka Adı *</label>
+            <input type="text" id="nfBrand" class="form-control" placeholder="Örn: Abalıoğlu" required />
+          </div>
+          <div class="form-group">
+            <label for="nfType">Yem Cinsi / Çeşidi</label>
+            <input type="text" id="nfType" class="form-control" placeholder="Örn: Süt Yemi 21" />
+          </div>
+        </div>
+        <div class="grid-2" style="align-items:end;">
+          <div class="form-group" style="margin:0;">
+            <label for="nfPrice">Varsayılan Torba Fiyatı (₺) *</label>
+            <input type="number" step="0.01" min="0" id="nfPrice" class="form-control" placeholder="650.00" required />
+          </div>
+          <button type="submit" class="btn btn-primary">+ Kataloğa Kaydet</button>
+        </div>
+      </form>
+      <div id="newFeedMsg" style="font-size:12px;margin-top:8px;font-weight:600;"></div>
+      <hr style="border:none;border-top:1px solid var(--border);margin:14px 0;" />
+      <h4 style="margin:0 0 8px;font-size:13px;">Kayıtlı Yem Markaları / Çeşitleri</h4>
+      <div id="feedCatalogList"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: HARİTADAN KONUM SEÇ -->
+  <div id="locPickerModal" class="modal-backdrop" onclick="if(event.target===this) window.closeLocationPicker();">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Haritadan Konum Seç</h3>
+        <button type="button" class="btn btn-outline btn-sm" onclick="window.closeLocationPicker()">✕</button>
+      </div>
+      <p style="font-size:12px;color:var(--muted);margin:0 0 8px;">Haritada müstahsilin ahır veya ev noktasına tıklayın:</p>
+      <div id="pickerMap"></div>
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-top:12px;gap:8px;flex-wrap:wrap;">
+        <span id="pickerCoords" style="font-size:12px;font-weight:600;color:var(--muted);">Konum seçilmedi</span>
+        <div style="display:flex;gap:8px;">
+          <button type="button" class="btn btn-outline btn-sm" onclick="window.closeLocationPicker()">İptal</button>
+          <button type="button" class="btn btn-primary btn-sm" onclick="window.applyPickedLocation()">Konumu Uygula</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: ÖDEME YAP & MAKBUZ -->
+  <div id="paymentModal" class="modal-backdrop" onclick="if(event.target===this) window.closePaymentModal();">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Ödeme Yap &amp; Makbuz</h3>
+        <button type="button" class="btn btn-outline btn-sm" onclick="window.closePaymentModal()">✕</button>
+      </div>
+      <div id="pmSummary" style="background:var(--surface-alt);border:1px solid var(--border);border-radius:10px;padding:12px;margin-bottom:12px;font-size:13px;"></div>
+      <form onsubmit="return window.confirmPayment(event);">
+        <div class="grid-2">
+          <div class="form-group">
+            <label for="pmDate">Ödeme Tarihi *</label>
+            <input type="date" id="pmDate" class="form-control" required />
+          </div>
+          <div class="form-group">
+            <label for="pmAmount">Ödenecek Tutar (₺) *</label>
+            <input type="number" step="0.01" id="pmAmount" class="form-control" required />
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="pmNote">Not</label>
+          <input type="text" id="pmNote" class="form-control" placeholder="Örn: Nakit ödendi / Kısmi ödeme, kalan devredecek..." />
+        </div>
+        <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-outline" onclick="window.printCurrentPaymentPreview()">🖨️ Makbuz Yazdır</button>
+          <div style="display:flex;gap:8px;">
+            <button type="button" class="btn btn-outline" onclick="window.closePaymentModal()">İptal</button>
+            <button type="submit" class="btn btn-success">✅ Ödemeyi Kaydet</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="receiptPrintArea" style="display:none;"></div>
+  <div id="toastBox" class="toast-box"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var STORAGE_KEY = 'sarkisla_mandira_panel_v1';
+      var DAILY_COLLAPSE_KEY = 'sarkisla_daily_milk_collapsed_v1';
+      var FEED_ORDER_COLLAPSE_KEY = 'mandira_feed_order_collapsed';
+      var PENDING_FEEDS_COLLAPSE_KEY = 'mandira_pending_feeds_collapsed';
+      var SARKISLA_CENTER = [39.3519, 36.4057];
+
+      /* ===== YEREL SAAT DİLİMİNE GÜVENLİ TARİH YARDIMCILARI ===== */
+      function getTodayISO() {
+        var d = new Date();
+        return d.getFullYear() + '-' +
+          String(d.getMonth() + 1).padStart(2, '0') + '-' +
+          String(d.getDate()).padStart(2, '0');
+      }
+      function getMonthStartISO() {
+        var d = new Date();
+        return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-01';
+      }
+      function getMonthEndISO() {
+        var d = new Date();
+        var last = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
+        return d.getFullYear() + '-' +
+          String(d.getMonth() + 1).padStart(2, '0') + '-' +
+          String(last).padStart(2, '0');
+      }
+      function getCurrentTimeHHMM() {
+        var d = new Date();
+        return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+      }
+      function formatDateTR(iso) {
+        if (!iso || typeof iso !== 'string') return '-';
+        var p = iso.split('-');
+        return p.length === 3 ? (p[2] + '.' + p[1] + '.' + p[0]) : iso;
+      }
+      function fmtNum(n, dec) {
+        var v = Number(n) || 0;
+        return v.toLocaleString('tr-TR', { minimumFractionDigits: dec, maximumFractionDigits: dec });
+      }
+      function fmtMoney(n) {
+        return fmtNum(n, 2) + ' ₺';
+      }
+      function fmtCsvNum(n, dec) {
+        return (Number(n) || 0).toFixed(dec).replace('.', ',');
+      }
+      function esc(str) {
+        return String(str == null ? '' : str)
+          .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+      }
+      function showToast(msg, type) {
+        try {
+          var box = document.getElementById('toastBox');
+          if (!box) return;
+          var el = document.createElement('div');
+          el.className = 'toast-item' + (type === 'success' ? ' toast-success' : (type === 'error' ? ' toast-error' : ''));
+          el.textContent = msg;
+          box.appendChild(el);
+          setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 3000);
+        } catch (e) {}
+      }
+
+      /* ===== VARSAYILAN BOŞ VERİ (DEMO KAYIT YOK) ===== */
+      function getDefaultData() {
+        return {
+          farmers: [],
+          milkLogs: [],
+          feedOrders: [],
+          payments: [],
+          feedTypes: [
+            { name: 'Süt Yemi 21 (50 Kg)', defaultPrice: 650, price: 650 },
+            { name: 'Besi Yemi (50 Kg)', defaultPrice: 600, price: 600 },
+            { name: 'Arpa Ezmesi (50 Kg)', defaultPrice: 480, price: 480 }
+          ]
+        };
+      }
+
+      var state = getDefaultData();
+      var dailyMilkCollapsed = false;
+      var feedOrderCollapsed = false;
+      var pendingFeedsCollapsed = false;
+      var confirmIdx = {
+        farmer: -1,
+        milk: -1,
+        feedOrder: -1,
+        payment: -1,
+        feedType: -1,
+        feedEdit: -1
+      };
+      var activePaymentCtx = null;
+      var leafletLoaded = false;
+      var leafletLoading = false;
+      var mainMap = null;
+      var mainBaseLayer = null;
+      var mainLabelLayer = null;
+      var mainMarkers = [];
+      var pickerMap = null;
+      var pickerMarker = null;
+      var pickedCoords = null;
+
+      function loadData() {
+        try {
+          var raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return getDefaultData();
+          var parsed = JSON.parse(raw);
+          var def = getDefaultData();
+          return {
+            farmers: Array.isArray(parsed.farmers) ? parsed.farmers : [],
+            milkLogs: Array.isArray(parsed.milkLogs) ? parsed.milkLogs : [],
+            feedOrders: Array.isArray(parsed.feedOrders) ? parsed.feedOrders : [],
+            payments: Array.isArray(parsed.payments) ? parsed.payments : [],
+            feedTypes: Array.isArray(parsed.feedTypes) && parsed.feedTypes.length ? parsed.feedTypes : def.feedTypes
+          };
+        } catch (e) {
+          return getDefaultData();
+        }
+      }
+
+      function saveData() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+      }
+
+      function loadDailyCollapse() {
+        try { dailyMilkCollapsed = localStorage.getItem(DAILY_COLLAPSE_KEY) === '1'; } catch (e) { dailyMilkCollapsed = false; }
+      }
+      function loadFeedCollapses() {
+        try { feedOrderCollapsed = localStorage.getItem(FEED_ORDER_COLLAPSE_KEY) === '1'; } catch (e) { feedOrderCollapsed = false; }
+        try { pendingFeedsCollapsed = localStorage.getItem(PENDING_FEEDS_COLLAPSE_KEY) === '1'; } catch (e) { pendingFeedsCollapsed = false; }
+      }
+      function applyDailyCollapseUI() {
+        var content = document.getElementById('dailyMilkContent');
+        var btn = document.getElementById('dailyMilkToggleBtn');
+        if (content) content.style.display = dailyMilkCollapsed ? 'none' : 'block';
+        if (btn) {
+          btn.textContent = dailyMilkCollapsed ? 'Büyüt' : 'Küçült';
+          btn.setAttribute('aria-expanded', dailyMilkCollapsed ? 'false' : 'true');
+        }
+      }
+      function applyFeedOrderCollapseUI() {
+        var content = document.getElementById('feedOrderBody');
+        var btn = document.getElementById('toggleFeedOrderBtn');
+        if (content) content.style.display = feedOrderCollapsed ? 'none' : 'block';
+        if (btn) {
+          btn.textContent = feedOrderCollapsed ? 'Büyüt' : 'Küçült';
+          btn.setAttribute('aria-expanded', feedOrderCollapsed ? 'false' : 'true');
+        }
+      }
+      function applyPendingFeedsCollapseUI() {
+        var content = document.getElementById('pendingFeedsBody');
+        var btn = document.getElementById('togglePendingFeedsBtn');
+        if (content) content.style.display = pendingFeedsCollapsed ? 'none' : 'block';
+        if (btn) {
+          btn.textContent = pendingFeedsCollapsed ? 'Büyüt' : 'Küçült';
+          btn.setAttribute('aria-expanded', pendingFeedsCollapsed ? 'false' : 'true');
+        }
+      }
+
+      window.toggleDailyMilkCollapse = function () {
+        dailyMilkCollapsed = !dailyMilkCollapsed;
+        try { localStorage.setItem(DAILY_COLLAPSE_KEY, dailyMilkCollapsed ? '1' : '0'); } catch (e) {}
+        applyDailyCollapseUI();
+      };
+      window.toggleFeedOrderCollapse = function () {
+        feedOrderCollapsed = !feedOrderCollapsed;
+        try { localStorage.setItem(FEED_ORDER_COLLAPSE_KEY, feedOrderCollapsed ? '1' : '0'); } catch (e) {}
+        applyFeedOrderCollapseUI();
+      };
+      window.togglePendingFeedsCollapse = function () {
+        pendingFeedsCollapsed = !pendingFeedsCollapsed;
+        try { localStorage.setItem(PENDING_FEEDS_COLLAPSE_KEY, pendingFeedsCollapsed ? '1' : '0'); } catch (e) {}
+        applyPendingFeedsCollapseUI();
+      };
+
+      function getFarmerById(id) {
+        for (var i = 0; i < state.farmers.length; i++) {
+          if (state.farmers[i].id === id) return state.farmers[i];
+        }
+        return null;
+      }
+
+      function initDateInputs() {
+        var today = getTodayISO();
+        var mStart = getMonthStartISO();
+        var mEnd = getMonthEndISO();
+        var ids = ['milkDate', 'pmDate', 'chartEndDate', 'rangeEnd'];
+        for (var i = 0; i < ids.length; i++) {
+          var el = document.getElementById(ids[i]);
+          if (el) el.value = (ids[i] === 'rangeEnd') ? mEnd : today;
+        }
+        var cs = document.getElementById('chartStartDate');
+        if (cs) cs.value = mStart;
+        var rs = document.getElementById('rangeStart');
+        if (rs) rs.value = mStart;
+      }
+
+      /* ===== KRİTİK MUHASEBE: DEVREDEN BAKİYE HESAPLAMA ===== */
+      function computeProducerBalance(farmerId, startDate, endDate) {
+        var f = getFarmerById(farmerId);
+        var prevMilk = 0, prevFeed = 0, prevPaid = 0;
+        var periodLiters = 0, periodMilk = 0;
+        var periodFeedBags = 0, periodFeed = 0;
+        var periodPaid = 0;
+
+        for (var i = 0; i < state.milkLogs.length; i++) {
+          var m = state.milkLogs[i];
+          if (m.farmerId !== farmerId) continue;
+          var amt = Number(m.amount) || 0;
+          var lt = Number(m.liters) || 0;
+          if (startDate && m.date < startDate) {
+            prevMilk += amt;
+          } else if ((!startDate || m.date >= startDate) && (!endDate || m.date <= endDate)) {
+            periodLiters += lt;
+            periodMilk += amt;
+          }
+        }
+
+        for (var j = 0; j < state.feedOrders.length; j++) {
+          var o = state.feedOrders[j];
+          if (o.farmerId !== farmerId || o.status !== 'delivered') continue;
+          var effDate = o.deliveredDate || o.date;
+          var famt = Number(o.totalAmount) || 0;
+          var fbags = Number(o.totalBags) || 0;
+          if (startDate && effDate < startDate) {
+            prevFeed += famt;
+          } else if ((!startDate || effDate >= startDate) && (!endDate || effDate <= endDate)) {
+            periodFeed += famt;
+            periodFeedBags += fbags;
+          }
+        }
+
+        for (var k = 0; k < state.payments.length; k++) {
+          var p = state.payments[k];
+          if (p.farmerId !== farmerId) continue;
+          var pAmt = Number(p.netAmount) || 0;
+          var pDate = p.payDate || p.endDate || '';
+          if (startDate && pDate < startDate) {
+            prevPaid += pAmt;
+          } else if ((!startDate || pDate >= startDate) && (!endDate || pDate <= endDate)) {
+            periodPaid += pAmt;
+          }
+        }
+
+        var prevBalance = prevMilk - prevFeed - prevPaid;
+        var netPayable = prevBalance + periodMilk - periodFeed - periodPaid;
+
+        return {
+          farmerId: farmerId,
+          farmerName: f ? f.name : '-',
+          village: f ? f.village : '-',
+          prevBalance: prevBalance,
+          periodLiters: periodLiters,
+          periodMilkTotal: periodMilk,
+          periodFeedBags: periodFeedBags,
+          periodFeedTotal: periodFeed,
+          periodPaid: periodPaid,
+          netPayable: netPayable,
+          hasActivity: (Math.abs(prevBalance) > 0.009 || periodLiters > 0 || periodFeed > 0 || periodPaid > 0)
+        };
+      }
+
+      /* ===== SEKME GEÇİŞİ ===== */
+      window.switchTab = function (tabId) {
+        var panes = document.querySelectorAll('.tab-pane');
+        for (var i = 0; i < panes.length; i++) panes[i].classList.remove('active');
+        var target = document.getElementById(tabId);
+        if (target) target.classList.add('active');
+
+        var btns = document.querySelectorAll('.tab-btn');
+        for (var j = 0; j < btns.length; j++) {
+          btns[j].classList.toggle('active', btns[j].getAttribute('data-tab') === tabId);
+        }
+        if (tabId === 'tab-harita') {
+          ensureLeaflet(function () { initMainMap(); });
+        }
+      };
+
+      /* ===== 1. ÖZET PANELİ ===== */
+      function renderKPIs() {
+        var lastDate = '';
+        for (var i = 0; i < state.milkLogs.length; i++) {
+          if ((state.milkLogs[i].date || '') > lastDate) lastDate = state.milkLogs[i].date;
+        }
+        var lastTotal = 0;
+        if (lastDate) {
+          for (var j = 0; j < state.milkLogs.length; j++) {
+            if (state.milkLogs[j].date === lastDate) lastTotal += Number(state.milkLogs[j].liters) || 0;
+          }
+        }
+        var pendingCount = 0, pendingBags = 0;
+        for (var k = 0; k < state.feedOrders.length; k++) {
+          if (state.feedOrders[k].status === 'pending') {
+            pendingCount++;
+            pendingBags += Number(state.feedOrders[k].totalBags) || 0;
+          }
+        }
+        document.getElementById('kpiLastDayMilk').textContent = fmtNum(lastTotal, 1) + ' Lt';
+        document.getElementById('kpiLastDayDate').textContent = lastDate ? formatDateTR(lastDate) : 'Kayıt yok';
+        document.getElementById('kpiPendingFeed').textContent = String(pendingCount);
+        document.getElementById('kpiPendingFeedBags').textContent = pendingBags + ' torba teslim bekliyor';
+        document.getElementById('kpiFarmerCount').textContent = String(state.farmers.length);
+      }
+
+      window.setVillageChartRange = function (preset) {
+        var sInp = document.getElementById('chartStartDate');
+        var eInp = document.getElementById('chartEndDate');
+        var today = getTodayISO();
+        if (preset === 'today') {
+          sInp.value = today; eInp.value = today;
+        } else if (preset === 'last7') {
+          var d = new Date();
+          d.setDate(d.getDate() - 6);
+          sInp.value = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+          eInp.value = today;
+        } else if (preset === 'month') {
+          sInp.value = getMonthStartISO(); eInp.value = today;
+        } else {
+          sInp.value = ''; eInp.value = '';
+        }
+        window.renderVillageChart();
+      };
+
+      window.renderVillageChart = function () {
+        var sVal = (document.getElementById('chartStartDate') || {}).value || '';
+        var eVal = (document.getElementById('chartEndDate') || {}).value || '';
+        var badge = document.getElementById('villageChartBadge');
+        var totalEl = document.getElementById('villageChartTotal');
+        var body = document.getElementById('villageChartBody');
+
+        if (sVal && eVal && sVal === eVal) badge.textContent = formatDateTR(sVal) + ' (1 Günlük)';
+        else if (sVal && eVal) badge.textContent = formatDateTR(sVal) + ' – ' + formatDateTR(eVal);
+        else if (sVal) badge.textContent = formatDateTR(sVal) + ' ve sonrası';
+        else if (eVal) badge.textContent = formatDateTR(eVal) + ' ve öncesi';
+        else badge.textContent = 'Tüm Zamanlar';
+
+        var map = {};
+        var grand = 0;
+        for (var i = 0; i < state.milkLogs.length; i++) {
+          var log = state.milkLogs[i];
+          if (sVal && log.date < sVal) continue;
+          if (eVal && log.date > eVal) continue;
+          var village = (log.village || 'Diğer').trim() || 'Diğer';
+          var lt = Number(log.liters) || 0;
+          map[village] = (map[village] || 0) + lt;
+          grand += lt;
+        }
+        totalEl.textContent = 'Dönem Toplamı: ' + fmtNum(grand, 1) + ' Lt';
+
+        var list = Object.keys(map).map(function (k) { return { village: k, liters: map[k] }; });
+        list.sort(function (a, b) { return b.liters - a.liters; });
+        if (!list.length || grand <= 0) {
+          body.innerHTML = '<div class="empty-state">Seçili tarih aralığında süt alımı bulunamadı.</div>';
+          return;
+        }
+        var maxLt = list[0].liters || 1;
+        var html = '';
+        for (var j = 0; j < list.length; j++) {
+          var pct = (list[j].liters / grand) * 100;
+          var w = (list[j].liters / maxLt) * 100;
+          html += '<div class="bar-row">' +
+            '<div class="bar-head"><span>' + esc(list[j].village) + '</span><span>' + fmtNum(list[j].liters, 1) + ' Lt (%' + fmtNum(pct, 1) + ')</span></div>' +
+            '<div class="bar-track"><div class="bar-fill" style="width:' + w.toFixed(1) + '%;"></div></div>' +
+          '</div>';
+        }
+        body.innerHTML = html;
+      };
+
+      /* ===== 2. MÜSTAHSİL KAYIT ===== */
+      window.saveFarmer = function (e) {
+        if (e && e.preventDefault) e.preventDefault();
+        var editId = document.getElementById('farmerEditId').value;
+        var name = document.getElementById('fName').value.trim();
+        var village = document.getElementById('fVillage').value.trim();
+        var phone = document.getElementById('fPhone').value.trim();
+        var note = document.getElementById('fNote').value.trim();
+        var milkPrice = parseFloat(document.getElementById('fMilkPrice').value);
+        if (isNaN(milkPrice) || milkPrice < 0) milkPrice = 18;
+        var latStr = document.getElementById('fLat').value.trim();
+        var lngStr = document.getElementById('fLng').value.trim();
+        var lat = latStr !== '' ? parseFloat(latStr) : null;
+        var lng = lngStr !== '' ? parseFloat(lngStr) : null;
+
+        if (!name || !village) {
+          showToast('Ad Soyad ve Köy zorunludur.', 'error');
+          return false;
+        }
+
+        if (editId) {
+          var f = getFarmerById(editId);
+          if (f) {
+            f.name = name; f.village = village; f.phone = phone;
+            f.note = note; f.milkPrice = milkPrice; f.lat = lat; f.lng = lng;
+          }
+          showToast('Müstahsil güncellendi.', 'success');
+        } else {
+          state.farmers.push({
+            id: 'f_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+            name: name, village: village, phone: phone, note: note,
+            milkPrice: milkPrice, lat: lat, lng: lng
+          });
+          showToast('Müstahsil kaydedildi.', 'success');
+        }
+        saveData();
+        window.resetFarmerForm();
+        renderAll();
+        return false;
+      };
+
+      window.resetFarmerForm = function () {
+        document.getElementById('farmerEditId').value = '';
+        document.getElementById('fName').value = '';
+        document.getElementById('fVillage').value = '';
+        document.getElementById('fPhone').value = '';
+        document.getElementById('fNote').value = '';
+        document.getElementById('fMilkPrice').value = '18.00';
+        document.getElementById('fLat').value = '';
+        document.getElementById('fLng').value = '';
+        var lb = document.getElementById('fLocBadge');
+        lb.textContent = 'Konum seçilmedi';
+        lb.style.color = 'var(--muted)';
+        document.getElementById('farmerFormTitle').textContent = 'Yeni Müstahsil Ekle';
+        document.getElementById('farmerSubmitBtn').textContent = 'Müstahsil Kaydet';
+        document.getElementById('farmerCancelEditBtn').style.display = 'none';
+      };
+
+      window.editFarmer = function (idx) {
+        var f = state.farmers[idx];
+        if (!f) return;
+        window.switchTab('tab-mustahsil-kayit');
+        document.getElementById('farmerEditId').value = f.id;
+        document.getElementById('fName').value = f.name || '';
+        document.getElementById('fVillage').value = f.village || '';
+        document.getElementById('fPhone').value = f.phone || '';
+        document.getElementById('fNote').value = f.note || '';
+        document.getElementById('fMilkPrice').value = Number(f.milkPrice != null ? f.milkPrice : 18).toFixed(2);
+        document.getElementById('fLat').value = f.lat != null ? f.lat : '';
+        document.getElementById('fLng').value = f.lng != null ? f.lng : '';
+        var lb = document.getElementById('fLocBadge');
+        if (f.lat != null && f.lng != null) {
+          lb.textContent = '📍 Konum kayıtlı';
+          lb.style.color = 'var(--primary)';
+        } else {
+          lb.textContent = 'Konum seçilmedi';
+          lb.style.color = 'var(--muted)';
+        }
+        document.getElementById('farmerFormTitle').textContent = 'Müstahsil Düzenle';
+        document.getElementById('farmerSubmitBtn').textContent = 'Değişiklikleri Kaydet';
+        document.getElementById('farmerCancelEditBtn').style.display = 'inline-flex';
+      };
+
+      window.reqDelFarmer = function (idx) { confirmIdx.farmer = idx; renderFarmers(); };
+      window.canDelFarmer = function () { confirmIdx.farmer = -1; renderFarmers(); };
+      window.okDelFarmer = function (idx) {
+        state.farmers.splice(idx, 1);
+        confirmIdx.farmer = -1;
+        saveData();
+        renderAll();
+        showToast('Müstahsil silindi.', 'success');
+      };
+
+      function renderFarmers() {
+        var tbody = document.getElementById('farmerTableBody');
+        var badge = document.getElementById('farmerListCount');
+        var sel = document.getElementById('milkProducer');
+        badge.textContent = state.farmers.length + ' Kayıt';
+
+        var prev = sel.value;
+        if (!state.farmers.length) {
+          sel.innerHTML = '<option value="">— Önce müstahsil ekleyin —</option>';
+        } else {
+          var oHtml = '<option value="">— Müstahsil Seçin —</option>';
+          for (var k = 0; k < state.farmers.length; k++) {
+            oHtml += '<option value="' + esc(state.farmers[k].id) + '">' + esc(state.farmers[k].name) + ' (' + esc(state.farmers[k].village) + ')</option>';
+          }
+          sel.innerHTML = oHtml;
+          if (prev) sel.value = prev;
+        }
+
+        if (!state.farmers.length) {
+          tbody.innerHTML = '<tr><td colspan="7" class="empty-state">Henüz müstahsil eklenmedi.</td></tr>';
+          return;
+        }
+        var html = '';
+        for (var i = 0; i < state.farmers.length; i++) {
+          var f = state.farmers[i];
+          var locHtml = (f.lat != null && f.lng != null) ? '<span class="badge badge-teal">📍 Kayıtlı</span>' : '-';
+          var act = (confirmIdx.farmer === i)
+            ? '<span class="confirm-inline"><span class="confirm-label">Silinsin mi?</span>' +
+              '<button type="button" class="btn btn-danger btn-sm" onclick="window.okDelFarmer(' + i + ')">Evet, Sil</button>' +
+              '<button type="button" class="btn btn-outline btn-sm" onclick="window.canDelFarmer()">İptal</button></span>'
+            : '<button type="button" class="btn btn-outline btn-sm" onclick="window.editFarmer(' + i + ')">Düzenle</button> ' +
+              '<button type="button" class="btn btn-danger btn-sm" onclick="window.reqDelFarmer(' + i + ')">Sil</button>';
+
+          html += '<tr>' +
+            '<td><strong>' + esc(f.name) + '</strong></td>' +
+            '<td>' + esc(f.village) + '</td>' +
+            '<td>' + esc(f.phone || '-') + '</td>' +
+            '<td><span class="badge badge-blue">' + fmtNum(f.milkPrice != null ? f.milkPrice : 18, 2) + ' ₺/Lt</span></td>' +
+            '<td>' + locHtml + '</td>' +
+            '<td>' + esc(f.note || '-') + '</td>' +
+            '<td style="text-align:right;white-space:nowrap;">' + act + '</td>' +
+          '</tr>';
+        }
+        tbody.innerHTML = html;
+      }
+
+      /* ===== 3. MÜSTAHSİL & YEM ===== */
+      window.onMilkProducerChange = function () {
+        var f = getFarmerById(document.getElementById('milkProducer').value);
+        if (f && f.milkPrice != null) {
+          document.getElementById('milkPrice').value = Number(f.milkPrice).toFixed(2);
+        }
+      };
+
+      function buildFeedOptionsHtml(selected) {
+        var html = '<option value="">— Yem Seçin —</option>';
+        for (var i = 0; i < state.feedTypes.length; i++) {
+          var ft = state.feedTypes[i];
+          var pr = Number(ft.price != null ? ft.price : ft.defaultPrice) || 0;
+          var s = (ft.name === selected) ? ' selected' : '';
+          html += '<option value="' + esc(ft.name) + '" data-price="' + pr + '"' + s + '>' + esc(ft.name) + ' (' + fmtNum(pr, 2) + ' ₺)</option>';
+        }
+        return html;
+      }
+
+      window.addFeedRow = function (presetName, presetBags, presetPrice) {
+        var box = document.getElementById('feedRowsContainer');
+        var row = document.createElement('div');
+        row.className = 'feed-row';
+        row.innerHTML =
+          '<div class="form-group" style="margin:0;"><label>Yem Cinsi</label>' +
+          '<select class="form-control feed-sel" onchange="window.onFeedRowSelect(this)">' + buildFeedOptionsHtml(presetName || '') + '</select></div>' +
+          '<div class="form-group" style="margin:0;"><label>Torba</label>' +
+          '<input type="number" min="0" step="1" class="form-control feed-bags" value="' + (presetBags != null ? presetBags : '') + '" placeholder="0" oninput="window.calcFeedTotals()" /></div>' +
+          '<div class="form-group" style="margin:0;"><label>Birim (₺)</label>' +
+          '<input type="number" min="0" step="0.01" class="form-control feed-price" value="' + (presetPrice != null ? presetPrice : '') + '" placeholder="0.00" oninput="window.calcFeedTotals()" /></div>' +
+          '<div class="form-group" style="margin:0;"><label>Ara Toplam</label>' +
+          '<input type="text" class="form-control feed-sub" value="0,00 ₺" readonly style="background:#f1f5f9;" /></div>' +
+          '<button type="button" class="btn btn-outline btn-sm" onclick="this.parentNode.parentNode.removeChild(this.parentNode);window.calcFeedTotals();" title="Satırı Kaldır">✕</button>';
+        box.appendChild(row);
+        window.calcFeedTotals();
+      };
+
+      window.onFeedRowSelect = function (selEl) {
+        var opt = selEl.options[selEl.selectedIndex];
+        var price = opt ? opt.getAttribute('data-price') : '';
+        var row = selEl.closest('.feed-row');
+        if (row && price !== null && price !== '') {
+          row.querySelector('.feed-price').value = Number(price).toFixed(2);
+        }
+        window.calcFeedTotals();
+      };
+
+      window.calcFeedTotals = function () {
+        var rows = document.querySelectorAll('#feedRowsContainer .feed-row');
+        var bagsSum = 0, tlSum = 0;
+        for (var i = 0; i < rows.length; i++) {
+          var b = parseFloat(rows[i].querySelector('.feed-bags').value) || 0;
+          var p = parseFloat(rows[i].querySelector('.feed-price').value) || 0;
+          var sub = b * p;
+          rows[i].querySelector('.feed-sub').value = fmtMoney(sub);
+          bagsSum += b;
+          tlSum += sub;
+        }
+        document.getElementById('feedOrderTotalBags').textContent = String(bagsSum);
+        document.getElementById('feedOrderTotalTL').textContent = fmtNum(tlSum, 2);
+      };
+
+      function refreshFeedDropdowns(autoSelectName) {
+        var sels = document.querySelectorAll('#feedRowsContainer .feed-sel');
+        for (var i = 0; i < sels.length; i++) {
+          var cur = sels[i].value;
+          if (autoSelectName && i === sels.length - 1) cur = autoSelectName;
+          sels[i].innerHTML = buildFeedOptionsHtml(cur);
+          if (autoSelectName && i === sels.length - 1) window.onFeedRowSelect(sels[i]);
+        }
+      }
+
+      /* ===== YENİ YEM MARKASI MODALI ===== */
+      window.openNewFeedModal = function () {
+        document.getElementById('newFeedMsg').textContent = '';
+        confirmIdx.feedType = -1;
+        confirmIdx.feedEdit = -1;
+        renderFeedCatalog();
+        document.getElementById('newFeedModal').style.display = 'flex';
+      };
+      window.closeNewFeedModal = function () {
+        document.getElementById('newFeedModal').style.display = 'none';
+      };
+      window.saveNewFeed = function (e) {
+        if (e && e.preventDefault) e.preventDefault();
+        var brand = document.getElementById('nfBrand').value.trim();
+        var type = document.getElementById('nfType').value.trim();
+        var price = parseFloat(document.getElementById('nfPrice').value);
+        var msg = document.getElementById('newFeedMsg');
+        if (!brand || isNaN(price) || price < 0) {
+          msg.style.color = 'var(--red)';
+          msg.textContent = 'Geçerli bir marka adı ve fiyat girin.';
+          return false;
+        }
+        var fullName = type ? (brand + ' - ' + type) : brand;
+        for (var i = 0; i < state.feedTypes.length; i++) {
+          if (state.feedTypes[i].name.toLowerCase() === fullName.toLowerCase()) {
+            msg.style.color = 'var(--red)';
+            msg.textContent = 'Bu yem zaten kayıtlı.';
+            return false;
+          }
+        }
+        state.feedTypes.push({ name: fullName, defaultPrice: price, price: price });
+        saveData();
+        document.getElementById('nfBrand').value = '';
+        document.getElementById('nfType').value = '';
+        document.getElementById('nfPrice').value = '';
+        msg.style.color = 'var(--green)';
+        msg.textContent = '"' + fullName + '" kataloğa eklendi.';
+        renderFeedCatalog();
+        refreshFeedDropdowns(fullName);
+        return false;
+      };
+      window.startEditFeedPrice = function (idx) { confirmIdx.feedEdit = idx; confirmIdx.feedType = -1; renderFeedCatalog(); };
+      window.cancelEditFeedPrice = function () { confirmIdx.feedEdit = -1; renderFeedCatalog(); };
+      window.saveEditFeedPrice = function (idx) {
+        var inp = document.getElementById('feedEditInp_' + idx);
+        if (!inp) return;
+        var val = parseFloat(inp.value);
+        if (isNaN(val) || val < 0) { showToast('Geçerli bir fiyat girin.', 'error'); return; }
+        state.feedTypes[idx].price = val;
+        state.feedTypes[idx].defaultPrice = val;
+        confirmIdx.feedEdit = -1;
+        saveData();
+        renderFeedCatalog();
+        refreshFeedDropdowns('');
+        showToast('Yem fiyatı güncellendi.', 'success');
+      };
+      window.reqDelFeedType = function (idx) { confirmIdx.feedType = idx; confirmIdx.feedEdit = -1; renderFeedCatalog(); };
+      window.canDelFeedType = function () { confirmIdx.feedType = -1; renderFeedCatalog(); };
+      window.okDelFeedType = function (idx) {
+        state.feedTypes.splice(idx, 1);
+        confirmIdx.feedType = -1;
+        saveData();
+        renderFeedCatalog();
+        refreshFeedDropdowns('');
+        showToast('Yem katalogdan silindi.', 'success');
+      };
+      function renderFeedCatalog() {
+        var box = document.getElementById('feedCatalogList');
+        if (!state.feedTypes.length) {
+          box.innerHTML = '<div class="empty-state">Kayıtlı yem yok.</div>';
+          return;
+        }
+        var html = '';
+        for (var i = 0; i < state.feedTypes.length; i++) {
+          var ft = state.feedTypes[i];
+          var pr = Number(ft.price != null ? ft.price : ft.defaultPrice) || 0;
+          var right = '';
+          if (confirmIdx.feedEdit === i) {
+            right = '<div style="display:flex;align-items:center;gap:4px;">' +
+              '<input type="number" step="0.01" min="0" id="feedEditInp_' + i + '" class="form-control" style="width:90px;padding:4px 6px;font-size:12px;" value="' + pr.toFixed(2) + '" />' +
+              '<button type="button" class="btn btn-success btn-sm" onclick="window.saveEditFeedPrice(' + i + ')">Kaydet</button>' +
+              '<button type="button" class="btn btn-outline btn-sm" onclick="window.cancelEditFeedPrice()">İptal</button></div>';
+          } else if (confirmIdx.feedType === i) {
+            right = '<span class="confirm-inline"><span class="confirm-label">Silinsin mi?</span>' +
+              '<button type="button" class="btn btn-danger btn-sm" onclick="window.okDelFeedType(' + i + ')">Evet, Sil</button>' +
+              '<button type="button" class="btn btn-outline btn-sm" onclick="window.canDelFeedType()">İptal</button></span>';
+          } else {
+            right = '<div style="display:flex;gap:4px;">' +
+              '<button type="button" class="btn btn-outline btn-sm" onclick="window.startEditFeedPrice(' + i + ')">Fiyat Güncelle</button>' +
+              '<button type="button" class="btn btn-danger btn-sm" onclick="window.reqDelFeedType(' + i + ')">Sil</button></div>';
+          }
+          html += '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--border);flex-wrap:wrap;">' +
+            '<div><strong>' + esc(ft.name) + '</strong><div style="font-size:12px;color:var(--muted);">' + fmtMoney(pr) + ' / Torba</div></div>' + right + '</div>';
+        }
+        box.innerHTML = html;
+      }
+
+      /* ===== SÜT & YEM KAYDETME ===== */
+      window.saveMilkEntry = function (e) {
+        if (e && e.preventDefault) e.preventDefault();
+        var date = document.getElementById('milkDate').value;
+        var farmerId = document.getElementById('milkProducer').value;
+        var liters = parseFloat(document.getElementById('milkLiters').value) || 0;
+        var price = parseFloat(document.getElementById('milkPrice').value) || 0;
+        var note = document.getElementById('milkNote').value.trim();
+        var feedStatus = document.getElementById('feedStatus').value;
+        if (!date || !farmerId) {
+          showToast('Lütfen tarih ve müstahsil seçin.', 'error');
+          return false;
+        }
+        var f = getFarmerById(farmerId);
+        var autoTime = getCurrentTimeHHMM();
+
+        var rows = document.querySelectorAll('#feedRowsContainer .feed-row');
+        var feedItems = [], totalBags = 0, totalFeedTL = 0;
+        for (var i = 0; i < rows.length; i++) {
+          var fn = rows[i].querySelector('.feed-sel').value;
+          var bg = parseFloat(rows[i].querySelector('.feed-bags').value) || 0;
+          var fp = parseFloat(rows[i].querySelector('.feed-price').value) || 0;
+          if (fn && bg > 0) {
+            var lt = bg * fp;
+            feedItems.push({ name: fn, bags: bg, price: fp, total: lt });
+            totalBags += bg;
+            totalFeedTL += lt;
+          }
+        }
+
+        if (liters > 0) {
+          state.milkLogs.push({
+            id: 'm_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+            date: date,
+            time: autoTime,
+            farmerId: farmerId,
+            farmerName: f ? f.name : '',
+            village: f ? f.village : '',
+            liters: liters,
+            price: price,
+            amount: liters * price,
+            feedItems: (feedStatus === 'delivered') ? feedItems : [],
+            feedBags: (feedStatus === 'delivered') ? totalBags : 0,
+            feedAmount: (feedStatus === 'delivered') ? totalFeedTL : 0,
+            note: note
+          });
+        }
+        if (feedItems.length > 0) {
+          state.feedOrders.push({
+            id: 'fo_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+            date: date,
+            deliveredDate: (feedStatus === 'delivered') ? date : null,
+            time: autoTime,
+            farmerId: farmerId,
+            farmerName: f ? f.name : '',
+            village: f ? f.village : '',
+            items: feedItems,
+            totalBags: totalBags,
+            totalAmount: totalFeedTL,
+            status: feedStatus,
+            note: note
+          });
+        }
+        saveData();
+        document.getElementById('milkLiters').value = '';
+        document.getElementById('milkNote').value = '';
+        document.getElementById('feedRowsContainer').innerHTML = '';
+        window.addFeedRow();
+        renderAll();
+        showToast('Kayıt eklendi (' + autoTime + ').', 'success');
+        return false;
+      };
+
+      function formatDeliveredFeeds(entry) {
+        var items = Array.isArray(entry.feedItems) ? entry.feedItems : [];
+        if (!items.length) return '<span style="color:var(--muted);">-</span>';
+        var total = 0, lines = [];
+        for (var i = 0; i < items.length; i++) {
+          var b = Number(items[i].bags) || 0;
+          if (b <= 0) continue;
+          total += b;
+          lines.push('<div style="font-size:12px;font-weight:600;white-space:nowrap;">' + esc(items[i].name) + ' <span style="color:#0369a1;">× ' + b + '</span></div>');
+        }
+        if (!lines.length) return '<span style="color:var(--muted);">-</span>';
+        return lines.join('') + '<div style="font-size:11px;color:var(--muted);">Toplam: ' + total + ' torba</div>';
+      }
+
+      window.reqDelMilk = function (idx) { confirmIdx.milk = idx; window.renderDailyMilk(); };
+      window.canDelMilk = function () { confirmIdx.milk = -1; window.renderDailyMilk(); };
+      window.okDelMilk = function (idx) {
+        state.milkLogs.splice(idx, 1);
+        confirmIdx.milk = -1;
+        saveData();
+        renderAll();
+        showToast('Süt kaydı silindi.', 'success');
+      };
+
+      window.renderDailyMilk = function () {
+        var date = document.getElementById('milkDate').value || getTodayISO();
+        var tbody = document.getElementById('dailyMilkBody');
+        var list = [];
+        var totalLt = 0;
+        for (var i = 0; i < state.milkLogs.length; i++) {
+          if (state.milkLogs[i].date === date) {
+            list.push({ idx: i, item: state.milkLogs[i] });
+            totalLt += Number(state.milkLogs[i].liters) || 0;
+          }
+        }
+        list.sort(function (a, b) { return (b.item.time || '').localeCompare(a.item.time || ''); });
+
+        document.getElementById('dailyMilkDateText').textContent = formatDateTR(date);
+        document.getElementById('dailyMilkCountText').textContent = list.length + ' Kayıt';
+        document.getElementById('dailyMilkTotalText').textContent = 'Toplam: ' + fmtNum(totalLt, 1) + ' Lt';
+        applyDailyCollapseUI();
+
+        if (!list.length) {
+          tbody.innerHTML = '<tr><td colspan="9" class="empty-state">Seçili güne ait süt alımı yok.</td></tr>';
+          return;
+        }
+        var html = '';
+        for (var j = 0; j < list.length; j++) {
+          var rowIdx = list[j].idx;
+          var m = list[j].item;
+          var act = (confirmIdx.milk === rowIdx)
+            ? '<span class="confirm-inline"><span class="confirm-label">Silinsin mi?</span>' +
+              '<button type="button" class="btn btn-danger btn-sm" onclick="window.okDelMilk(' + rowIdx + ')">Evet, Sil</button>' +
+              '<button type="button" class="btn btn-outline btn-sm" onclick="window.canDelMilk()">İptal</button></span>'
+            : '<button type="button" class="btn btn-danger btn-sm" onclick="window.reqDelMilk(' + rowIdx + ')">Sil</button>';
+          html += '<tr>' +
+            '<td><span class="badge badge-blue">' + esc(m.time || '-') + '</span></td>' +
+            '<td><strong>' + esc(m.farmerName) + '</strong></td>' +
+            '<td>' + esc(m.village) + '</td>' +
+            '<td><strong>' + fmtNum(m.liters, 1) + '</strong></td>' +
+            '<td>' + fmtMoney(m.price) + '</td>' +
+            '<td><strong>' + fmtMoney(m.amount) + '</strong></td>' +
+            '<td>' + formatDeliveredFeeds(m) + '</td>' +
+            '<td>' + esc(m.note || '-') + '</td>' +
+            '<td style="text-align:right;white-space:nowrap;">' + act + '</td>' +
+          '</tr>';
+        }
+        tbody.innerHTML = html;
+      };
+
+      /* ===== BEKLEYEN YEM SİPARİŞLERİ ===== */
+      window.markFeedDelivered = function (idx) {
+        var o = state.feedOrders[idx];
+        if (!o) return;
+        o.status = 'delivered';
+        o.deliveredDate = document.getElementById('milkDate').value || getTodayISO();
+        saveData();
+        renderAll();
+        showToast('Yem teslim edildi olarak işaretlendi.', 'success');
+      };
+      window.reqDelFeedOrder = function (idx) { confirmIdx.feedOrder = idx; renderPendingFeeds(); };
+      window.canDelFeedOrder = function () { confirmIdx.feedOrder = -1; renderPendingFeeds(); };
+      window.okDelFeedOrder = function (idx) {
+        state.feedOrders.splice(idx, 1);
+        confirmIdx.feedOrder = -1;
+        saveData();
+        renderAll();
+        showToast('Yem siparişi silindi.', 'success');
+      };
+      function renderPendingFeeds() {
+        var tbody = document.getElementById('pendingFeedBody');
+        var list = [];
+        for (var i = 0; i < state.feedOrders.length; i++) {
+          if (state.feedOrders[i].status === 'pending') list.push({ idx: i, item: state.feedOrders[i] });
+        }
+        document.getElementById('pendingFeedBadge').textContent = list.length + ' Bekleyen';
+        if (!list.length) {
+          tbody.innerHTML = '<tr><td colspan="6" class="empty-state">Bekleyen yem siparişi yok.</td></tr>';
+          return;
+        }
+        var html = '';
+        for (var j = 0; j < list.length; j++) {
+          var rowIdx = list[j].idx;
+          var o = list[j].item;
+          var itemsText = (o.items || []).map(function (it) { return esc(it.name) + ' × ' + it.bags; }).join('<br>');
+          var act = (confirmIdx.feedOrder === rowIdx)
+            ? '<span class="confirm-inline"><span class="confirm-label">Silinsin mi?</span>' +
+              '<button type="button" class="btn btn-danger btn-sm" onclick="window.okDelFeedOrder(' + rowIdx + ')">Evet, Sil</button>' +
+              '<button type="button" class="btn btn-outline btn-sm" onclick="window.canDelFeedOrder()">İptal</button></span>'
+            : '<button type="button" class="btn btn-success btn-sm" onclick="window.markFeedDelivered(' + rowIdx + ')">Teslim Edildi İşaretle</button> ' +
+              '<button type="button" class="btn btn-danger btn-sm" onclick="window.reqDelFeedOrder(' + rowIdx + ')">Sil</button>';
+          html += '<tr>' +
+            '<td>' + formatDateTR(o.date) + '</td>' +
+            '<td><strong>' + esc(o.farmerName) + '</strong></td>' +
+            '<td>' + itemsText + '</td>' +
+            '<td><strong>' + o.totalBags + ' Torba / ' + fmtMoney(o.totalAmount) + '</strong></td>' +
+            '<td>' + esc(o.note || '-') + '</td>' +
+            '<td style="text-align:right;white-space:nowrap;">' + act + '</td>' +
+          '</tr>';
+        }
+        tbody.innerHTML = html;
+      }
+
+      /* ===== TARİH ARALIĞI NET ÖDEME LİSTESİ & DEVREDEN BAKİYE ===== */
+      window.setRangePreset = function (preset) {
+        var sInp = document.getElementById('rangeStart');
+        var eInp = document.getElementById('rangeEnd');
+        var today = getTodayISO();
+        if (preset === 'today') {
+          sInp.value = today; eInp.value = today;
+        } else if (preset === 'last7') {
+          var d = new Date();
+          d.setDate(d.getDate() - 6);
+          sInp.value = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+          eInp.value = today;
+        } else {
+          sInp.value = getMonthStartISO();
+          eInp.value = getMonthEndISO();
+        }
+        window.renderRangeSummary();
+      };
+
+      window.renderRangeSummary = function () {
+        var tbody = document.getElementById('rangeSummaryBody');
+        if (!tbody) return;
+        var s = document.getElementById('rangeStart').value;
+        var e = document.getElementById('rangeEnd').value;
+        var rows = [];
+        for (var i = 0; i < state.farmers.length; i++) {
+          var bal = computeProducerBalance(state.farmers[i].id, s, e);
+          if (bal.hasActivity) rows.push(bal);
+        }
+        if (!rows.length) {
+          tbody.innerHTML = '<tr><td colspan="8" class="empty-state">Seçili tarih aralığında hareket veya devreden bakiye bulunamadı.</td></tr>';
+          return;
+        }
+        var html = '';
+        for (var j = 0; j < rows.length; j++) {
+          var r = rows[j];
+          var prevHtml = r.prevBalance < -0.009
+            ? '<span class="text-red">' + fmtMoney(r.prevBalance) + ' (Borç)</span>'
+            : (r.prevBalance > 0.009 ? '<span class="text-green">+' + fmtMoney(r.prevBalance) + ' (Alacak)</span>' : fmtMoney(0));
+
+          var netHtml = r.netPayable < -0.009
+            ? '<span class="text-red">' + fmtMoney(r.netPayable) + '</span>'
+            : (r.netPayable > 0.009 ? '<span class="text-green">' + fmtMoney(r.netPayable) + '</span>' : fmtMoney(0));
+
+          var badge = r.netPayable < -0.009
+            ? '<span class="badge badge-red">Borçlu</span>'
+            : (r.netPayable > 0.009 ? '<span class="badge badge-amber">Ödenecek</span>' : '<span class="badge badge-green">Ödendi</span>');
+
+          var btn = '<button type="button" class="btn btn-primary btn-sm" onclick="window.openPaymentModal(\'' + esc(r.farmerId) + '\')">💳 Ödeme Yap / Makbuz</button>';
+
+          html += '<tr>' +
+            '<td><strong>' + esc(r.farmerName) + '</strong><div style="font-size:11px;color:var(--muted);">' + esc(r.village) + '</div></td>' +
+            '<td>' + prevHtml + '</td>' +
+            '<td><strong>' + fmtNum(r.periodLiters, 1) + ' Lt</strong><div style="font-size:11px;color:var(--muted);">' + fmtMoney(r.periodMilkTotal) + '</div></td>' +
+            '<td><strong>' + r.periodFeedBags + ' Torba</strong><div style="font-size:11px;color:var(--muted);">' + fmtMoney(r.periodFeedTotal) + '</div></td>' +
+            '<td>' + fmtMoney(r.periodPaid) + '</td>' +
+            '<td><strong>' + netHtml + '</strong></td>' +
+            '<td>' + badge + '</td>' +
+            '<td style="text-align:right;white-space:nowrap;">' + btn + '</td>' +
+          '</tr>';
+        }
+        tbody.innerHTML = html;
+      };
+
+      window.openPaymentModal = function (farmerId) {
+        var s = document.getElementById('rangeStart').value;
+        var e = document.getElementById('rangeEnd').value;
+        var r = computeProducerBalance(farmerId, s, e);
+        activePaymentCtx = {
+          farmerId: r.farmerId,
+          farmerName: r.farmerName,
+          village: r.village,
+          startDate: s,
+          endDate: e,
+          prevBalance: r.prevBalance,
+          liters: r.periodLiters,
+          milkAmount: r.periodMilkTotal,
+          feedBags: r.periodFeedBags,
+          feedAmount: r.periodFeedTotal,
+          periodPaid: r.periodPaid,
+          net: r.netPayable
+        };
+        document.getElementById('pmDate').value = getTodayISO();
+        document.getElementById('pmAmount').value = (r.netPayable > 0 ? r.netPayable : 0).toFixed(2);
+        document.getElementById('pmNote').value = '';
+        var prevTxt = r.prevBalance < -0.009
+          ? '<span class="text-red">' + fmtMoney(r.prevBalance) + ' (Önceki Borç)</span>'
+          : (r.prevBalance > 0.009 ? '<span class="text-green">+' + fmtMoney(r.prevBalance) + ' (Alacak Devri)</span>' : fmtMoney(0));
+        document.getElementById('pmSummary').innerHTML =
+          '<div><strong>Müstahsil:</strong> ' + esc(r.farmerName) + ' (' + esc(r.village) + ')</div>' +
+          '<div><strong>Dönem:</strong> ' + formatDateTR(s) + ' – ' + formatDateTR(e) + '</div>' +
+          '<hr style="border:none;border-top:1px dashed #cbd5e1;margin:6px 0;">' +
+          '<div><strong>Önceki Devreden:</strong> ' + prevTxt + '</div>' +
+          '<div><strong>Dönem Süt:</strong> ' + fmtNum(r.periodLiters, 1) + ' Lt (+' + fmtMoney(r.periodMilkTotal) + ')</div>' +
+          '<div><strong>Teslim Edilen Yem:</strong> ' + r.periodFeedBags + ' Torba (−' + fmtMoney(r.periodFeedTotal) + ')</div>' +
+          '<div><strong>Bu Dönem Daha Önce Ödenen:</strong> −' + fmtMoney(r.periodPaid) + '</div>' +
+          '<div style="font-size:15px;font-weight:800;color:' + (r.netPayable < -0.009 ? 'var(--red)' : 'var(--primary)') + ';margin-top:6px;">Net Bakiye / Ödenecek: ' + fmtMoney(r.netPayable) + '</div>';
+        document.getElementById('paymentModal').style.display = 'flex';
+      };
+      window.closePaymentModal = function () { document.getElementById('paymentModal').style.display = 'none'; };
+
+      window.confirmPayment = function (e) {
+        if (e && e.preventDefault) e.preventDefault();
+        if (!activePaymentCtx) return false;
+        var paidAmount = parseFloat(document.getElementById('pmAmount').value);
+        if (isNaN(paidAmount)) { showToast('Geçerli bir tutar girin.', 'error'); return false; }
+        state.payments.push({
+          id: 'p_' + Date.now(),
+          payDate: document.getElementById('pmDate').value,
+          startDate: activePaymentCtx.startDate,
+          endDate: activePaymentCtx.endDate,
+          farmerId: activePaymentCtx.farmerId,
+          farmerName: activePaymentCtx.farmerName,
+          village: activePaymentCtx.village,
+          prevBalance: activePaymentCtx.prevBalance,
+          liters: activePaymentCtx.liters,
+          milkAmount: activePaymentCtx.milkAmount,
+          feedBags: activePaymentCtx.feedBags,
+          feedAmount: activePaymentCtx.feedAmount,
+          netAmount: paidAmount,
+          note: document.getElementById('pmNote').value.trim()
+        });
+        saveData();
+        window.closePaymentModal();
+        renderAll();
+        showToast('Ödeme kaydedildi.', 'success');
+        return false;
+      };
+
+      window.printCurrentPaymentPreview = function () {
+        if (!activePaymentCtx) return;
+        var amt = parseFloat(document.getElementById('pmAmount').value) || 0;
+        printReceiptObject({
+          payDate: document.getElementById('pmDate').value || getTodayISO(),
+          farmerName: activePaymentCtx.farmerName,
+          village: activePaymentCtx.village,
+          startDate: activePaymentCtx.startDate,
+          endDate: activePaymentCtx.endDate,
+          prevBalance: activePaymentCtx.prevBalance,
+          liters: activePaymentCtx.liters,
+          milkAmount: activePaymentCtx.milkAmount,
+          feedBags: activePaymentCtx.feedBags,
+          feedAmount: activePaymentCtx.feedAmount,
+          netAmount: amt,
+          note: document.getElementById('pmNote').value.trim()
+        });
+      };
+
+      window.reqDelPayment = function (idx) { confirmIdx.payment = idx; renderPayments(); };
+      window.canDelPayment = function () { confirmIdx.payment = -1; renderPayments(); };
+      window.okDelPayment = function (idx) {
+        state.payments.splice(idx, 1);
+        confirmIdx.payment = -1;
+        saveData();
+        renderAll();
+        showToast('Ödeme kaydı silindi.', 'success');
+      };
+
+      function renderPayments() {
+        var tbody = document.getElementById('paymentHistoryBody');
+        if (!tbody) return;
+        document.getElementById('paymentCountBadge').textContent = state.payments.length + ' Ödeme';
+        if (!state.payments.length) {
+          tbody.innerHTML = '<tr><td colspan="11" class="empty-state">Henüz ödeme kaydı yok.</td></tr>';
+          return;
+        }
+        var html = '';
+        for (var i = 0; i < state.payments.length; i++) {
+          var p = state.payments[i];
+          var prevVal = Number(p.prevBalance) || 0;
+          var prevTxt = prevVal < -0.009 ? '<span class="text-red">' + fmtMoney(prevVal) + '</span>' : (prevVal > 0.009 ? '<span class="text-green">+' + fmtMoney(prevVal) + '</span>' : fmtMoney(0));
+          var act = (confirmIdx.payment === i)
+            ? '<span class="confirm-inline"><span class="confirm-label">Silinsin mi?</span>' +
+              '<button type="button" class="btn btn-danger btn-sm" onclick="window.okDelPayment(' + i + ')">Evet, Sil</button>' +
+              '<button type="button" class="btn btn-outline btn-sm" onclick="window.canDelPayment()">İptal</button></span>'
+            : '<button type="button" class="btn btn-outline btn-sm" onclick="window.printReceiptByIdx(' + i + ')">🖨️ Makbuz Yazdır</button> ' +
+              '<button type="button" class="btn btn-danger btn-sm" onclick="window.reqDelPayment(' + i + ')">Sil</button>';
+          html += '<tr>' +
+            '<td>' + formatDateTR(p.payDate) + '</td>' +
+            '<td><strong>' + esc(p.farmerName) + '</strong></td>' +
+            '<td>' + formatDateTR(p.startDate) + ' – ' + formatDateTR(p.endDate) + '</td>' +
+            '<td>' + fmtNum(p.liters, 1) + '</td>' +
+            '<td>' + fmtMoney(p.milkAmount) + '</td>' +
+            '<td>' + fmtMoney(p.feedAmount) + '</td>' +
+            '<td>' + prevTxt + '</td>' +
+            '<td>' + (p.feedBags || 0) + ' Torba</td>' +
+            '<td><strong>' + fmtMoney(p.netAmount) + '</strong></td>' +
+            '<td>' + esc(p.note || '-') + '</td>' +
+            '<td style="text-align:right;white-space:nowrap;">' + act + '</td>' +
+          '</tr>';
+        }
+        tbody.innerHTML = html;
+      }
+
+      function printReceiptObject(p) {
+        var area = document.getElementById('receiptPrintArea');
+        area.style.display = 'block';
+        area.innerHTML =
+          '<div style="max-width:440px;margin:0 auto;border:2px solid #0f172a;padding:18px;border-radius:10px;font-family:sans-serif;">' +
+            '<h2 style="margin:0 0 4px;text-align:center;">Mandıra Yönetim Paneli</h2>' +
+            '<p style="margin:0 0 12px;text-align:center;font-size:12px;">Şarkışla / Sivas — Ödeme Makbuzu</p><hr>' +
+            '<p><strong>Ödeme Tarihi:</strong> ' + formatDateTR(p.payDate) + '</p>' +
+            '<p><strong>Müstahsil:</strong> ' + esc(p.farmerName) + ' (' + esc(p.village) + ')</p>' +
+            '<p><strong>Dönem:</strong> ' + formatDateTR(p.startDate) + ' – ' + formatDateTR(p.endDate) + '</p>' +
+            '<p><strong>Önceki Devreden:</strong> ' + fmtMoney(p.prevBalance || 0) + '</p>' +
+            '<p><strong>Süt:</strong> ' + fmtNum(p.liters, 1) + ' Lt — ' + fmtMoney(p.milkAmount) + '</p>' +
+            '<p><strong>Düşülen Yem:</strong> ' + (p.feedBags || 0) + ' Torba — ' + fmtMoney(p.feedAmount) + '</p>' +
+            '<hr><h3 style="margin:8px 0;text-align:right;">Ödenen Net: ' + fmtMoney(p.netAmount) + '</h3>' +
+            '<p style="font-size:12px;"><strong>Not:</strong> ' + esc(p.note || '-') + '</p>' +
+          '</div>';
+        setTimeout(function () { window.print(); area.style.display = 'none'; }, 120);
+      }
+
+      window.printReceiptByIdx = function (idx) {
+        var p = state.payments[idx];
+        if (p) printReceiptObject(p);
+      };
+
+      /* ===== CSV & JSON DIŞA / İÇE AKTARIM ===== */
+      function downloadFile(filename, content, mime) {
+        var blob = new Blob([content], { type: mime });
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+      }
+      function buildMilkCsv(rows) {
+        var lines = ['Tarih;Saat;Müstahsil Adı;Köyü;Aldığımız Süt Miktarı (Lt);Birim Fiyat (TL);Süt Tutarı (TL);Verilen Yem Tutarı (TL);Net Tutar (TL);Not'];
+        for (var i = 0; i < rows.length; i++) {
+          var m = rows[i];
+          var payable = (Number(m.amount) || 0) - (Number(m.feedAmount) || 0);
+          lines.push(
+            '="' + formatDateTR(m.date) + '";' +
+            (m.time || '') + ';' +
+            (m.farmerName || '') + ';' +
+            (m.village || '') + ';' +
+            fmtCsvNum(m.liters, 1) + ';' +
+            fmtCsvNum(m.price, 2) + ';' +
+            fmtCsvNum(m.amount, 2) + ';' +
+            fmtCsvNum(m.feedAmount, 2) + ';' +
+            fmtCsvNum(payable, 2) + ';' +
+            String(m.note || '').replace(/;/g, ',')
+          );
+        }
+        return '\uFEFF' + lines.join('\r\n');
+      }
+      window.exportDailyCsv = function () {
+        var date = document.getElementById('milkDate').value || getTodayISO();
+        var rows = state.milkLogs.filter(function (m) { return m.date === date; });
+        downloadFile('mandira_gunluk_' + date + '.csv', buildMilkCsv(rows), 'text/csv;charset=utf-8;');
+      };
+      window.exportRangeCsv = function () {
+        var s = document.getElementById('rangeStart').value;
+        var e = document.getElementById('rangeEnd').value;
+        var lines = ['Müstahsil;Köy;Önceki Devreden (TL);Dönem Süt (Lt);Dönem Süt Tutarı (TL);Teslim Yem (Torba);Teslim Yem Tutarı (TL);Ödenen (TL);Net Ödenecek/Bakiye (TL)'];
+        for (var i = 0; i < state.farmers.length; i++) {
+          var r = computeProducerBalance(state.farmers[i].id, s, e);
+          if (!r.hasActivity) continue;
+          lines.push(
+            r.farmerName + ';' + r.village + ';' +
+            fmtCsvNum(r.prevBalance, 2) + ';' +
+            fmtCsvNum(r.periodLiters, 1) + ';' +
+            fmtCsvNum(r.periodMilkTotal, 2) + ';' +
+            r.periodFeedBags + ';' +
+            fmtCsvNum(r.periodFeedTotal, 2) + ';' +
+            fmtCsvNum(r.periodPaid, 2) + ';' +
+            fmtCsvNum(r.netPayable, 2)
+          );
+        }
+        downloadFile('mandira_bakiye_' + (s || 'bas') + '_' + (e || 'son') + '.csv', '\uFEFF' + lines.join('\r\n'), 'text/csv;charset=utf-8;');
+      };
+      window.exportAllCsv = function () {
+        downloadFile('mandira_tum_rapor.csv', buildMilkCsv(state.milkLogs), 'text/csv;charset=utf-8;');
+      };
+      window.exportJsonBackup = function () {
+        downloadFile('mandira_yedek_' + getTodayISO() + '.json', JSON.stringify(state, null, 2), 'application/json');
+        showToast('JSON yedek indirildi.', 'success');
+      };
+      window.triggerJsonImport = function () {
+        document.getElementById('jsonImportInput').click();
+      };
+      window.handleJsonImport = function (e) {
+        var file = e.target.files && e.target.files[0];
+        if (!file) return;
+        var reader = new FileReader();
+        reader.onload = function (ev) {
+          try {
+            var parsed = JSON.parse(ev.target.result);
+            if (!parsed || typeof parsed !== 'object') throw new Error('Geçersiz dosya');
+            state = {
+              farmers: Array.isArray(parsed.farmers) ? parsed.farmers : [],
+              milkLogs: Array.isArray(parsed.milkLogs) ? parsed.milkLogs : [],
+              feedOrders: Array.isArray(parsed.feedOrders) ? parsed.feedOrders : [],
+              payments: Array.isArray(parsed.payments) ? parsed.payments : [],
+              feedTypes: Array.isArray(parsed.feedTypes) ? parsed.feedTypes : getDefaultData().feedTypes
+            };
+            saveData();
+            renderAll();
+            showToast('Yedek başarıyla yüklendi.', 'success');
+          } catch (err) {
+            showToast('Yedek dosyası okunamadı.', 'error');
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      };
+
+      /* ===== 5. TEMBEL YÜKLEMELİ LEAFLET HARİTA ===== */
+      function ensureLeaflet(cb) {
+        if (leafletLoaded && window.L) { cb(); return; }
+        if (leafletLoading) return;
+        leafletLoading = true;
+        var css = document.createElement('link');
+        css.rel = 'stylesheet';
+        css.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';
+        document.head.appendChild(css);
+        var js = document.createElement('script');
+        js.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
+        js.onload = function () { leafletLoaded = true; leafletLoading = false; cb(); };
+        js.onerror = function () {
+          leafletLoading = false;
+          document.getElementById('mapStatus').textContent = 'Harita kütüphanesi yüklenemedi (internet bağlantınızı kontrol edin).';
+        };
+        document.head.appendChild(js);
+      }
+
+      function initMainMap() {
+        document.getElementById('mapStatus').textContent = 'Harita hazır.';
+        if (!mainMap) {
+          mainMap = L.map('mainMap').setView(SARKISLA_CENTER, 12);
+          window.setMapLayer('street');
+        }
+        setTimeout(function () { mainMap.invalidateSize(); renderMapMarkers(); }, 150);
+      }
+
+      window.setMapLayer = function (type) {
+        if (!mainMap || !window.L) return;
+        if (mainBaseLayer) mainMap.removeLayer(mainBaseLayer);
+        if (mainLabelLayer) { mainMap.removeLayer(mainLabelLayer); mainLabelLayer = null; }
+        if (type === 'sat') {
+          mainBaseLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19 }).addTo(mainMap);
+          mainLabelLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19 }).addTo(mainMap);
+        } else {
+          mainBaseLayer = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19 }).addTo(mainMap);
+        }
+      };
+
+      function renderMapMarkers() {
+        var side = document.getElementById('mapSideList');
+        var located = state.farmers.filter(function (f) { return f.lat != null && f.lng != null; });
+        if (!located.length) {
+          side.innerHTML = '<div class="empty-state">Konumu kayıtlı müstahsil yok.</div>';
+        } else {
+          side.innerHTML = located.map(function (f) {
+            var b = computeProducerBalance(f.id, '', '');
+            var bBadge = b.netPayable < -0.009
+              ? '<span class="badge badge-red">Borçlu: ' + fmtMoney(b.netPayable) + '</span>'
+              : '<span class="badge badge-green">Alacaklı: ' + fmtMoney(b.netPayable) + '</span>';
+            return '<div class="map-side-item" onclick="window.focusFarmerOnMap(' + f.lat + ',' + f.lng + ')">' +
+              '<strong>' + esc(f.name) + '</strong><div style="font-size:12px;color:var(--muted);">' + esc(f.village) + ' • ' + fmtNum(b.periodLiters, 1) + ' Lt</div><div style="margin-top:4px;">' + bBadge + '</div></div>';
+          }).join('');
+        }
+        if (!mainMap || !window.L) return;
+        for (var i = 0; i < mainMarkers.length; i++) mainMap.removeLayer(mainMarkers[i]);
+        mainMarkers = [];
+        for (var j = 0; j < located.length; j++) {
+          var fr = located[j];
+          var bal = computeProducerBalance(fr.id, '', '');
+          var statusTxt = bal.netPayable < -0.009 ? 'Borçlu' : 'Alacaklı';
+          var mk = L.marker([fr.lat, fr.lng]).addTo(mainMap).bindPopup(
+            '<strong>' + esc(fr.name) + '</strong><br>' +
+            esc(fr.village) + '<br>' +
+            'Toplam Süt: ' + fmtNum(bal.periodLiters, 1) + ' Lt<br>' +
+            'Bakiye (' + statusTxt + '): <strong>' + fmtMoney(bal.netPayable) + '</strong>'
+          );
+          mainMarkers.push(mk);
+        }
+      }
+
+      window.focusFarmerOnMap = function (lat, lng) {
+        if (mainMap) mainMap.setView([lat, lng], 16);
+      };
+
+      window.locateMe = function () {
+        if (!navigator.geolocation) { showToast('Tarayıcı konum desteklemiyor.', 'error'); return; }
+        navigator.geolocation.getCurrentPosition(function (pos) {
+          if (mainMap && window.L) {
+            var ll = [pos.coords.latitude, pos.coords.longitude];
+            mainMap.setView(ll, 15);
+            L.circleMarker(ll, { radius: 8, color: '#2563eb', fillColor: '#60a5fa', fillOpacity: 0.9 }).addTo(mainMap).bindPopup('Canlı Konumunuz').openPopup();
+          }
+        }, function () { showToast('Konum alınamadı.', 'error'); });
+      };
+
+      window.openLocationPicker = function () {
+        document.getElementById('locPickerModal').style.display = 'flex';
+        ensureLeaflet(function () {
+          if (!pickerMap) {
+            pickerMap = L.map('pickerMap').setView(SARKISLA_CENTER, 12);
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19 }).addTo(pickerMap);
+            pickerMap.on('click', function (ev) {
+              pickedCoords = [ev.latlng.lat, ev.latlng.lng];
+              if (pickerMarker) pickerMap.removeLayer(pickerMarker);
+              pickerMarker = L.marker(pickedCoords).addTo(pickerMap);
+              document.getElementById('pickerCoords').textContent = 'Seçildi: ' + ev.latlng.lat.toFixed(5) + ', ' + ev.latlng.lng.toFixed(5);
+            });
+          }
+          setTimeout(function () { pickerMap.invalidateSize(); }, 150);
+        });
+      };
+      window.closeLocationPicker = function () { document.getElementById('locPickerModal').style.display = 'none'; };
+      window.applyPickedLocation = function () {
+        if (!pickedCoords) { showToast('Lütfen haritadan bir nokta seçin.', 'error'); return; }
+        document.getElementById('fLat').value = pickedCoords[0].toFixed(6);
+        document.getElementById('fLng').value = pickedCoords[1].toFixed(6);
+        var lb = document.getElementById('fLocBadge');
+        lb.textContent = '📍 Konum seçildi';
+        lb.style.color = 'var(--primary)';
+        window.closeLocationPicker();
+      };
+
+      /* ===== ESC İLE MODAL KAPATMA ===== */
+      document.addEventListener('keydown', function (ev) {
+        if (ev.key === 'Escape') {
+          window.closeNewFeedModal();
+          window.closeLocationPicker();
+          window.closePaymentModal();
+        }
+      });
+
+      /* ===== TÜM ARAYÜZÜ YENİLE ===== */
+      function renderAll() {
+        renderKPIs();
+        window.renderVillageChart();
+        renderFarmers();
+        window.renderDailyMilk();
+        renderPendingFeeds();
+        window.renderRangeSummary();
+        renderPayments();
+        renderMapMarkers();
+      }
+
+      /* ===== BAŞLATMA ===== */
+      try {
+        state = loadData();
+        loadDailyCollapse();
+        loadFeedCollapses();
+        applyFeedOrderCollapseUI();
+        applyPendingFeedsCollapseUI();
+        initDateInputs();
+        window.addFeedRow();
+        renderAll();
+      } catch (e) {
+        state = getDefaultData();
+        try {
+          loadDailyCollapse();
+          loadFeedCollapses();
+          applyFeedOrderCollapseUI();
+          applyPendingFeedsCollapseUI();
+          initDateInputs();
+          window.addFeedRow();
+          renderAll();
+        } catch (e2) {}
+      }
+    })();
+  </script>
+<script>
+(function () {
+  const CFG_KEY = 'mandira_supabase_cfg_v1';
+  const ROW_ID = 'main';
+
+  function loadCfg() {
+    try { return JSON.parse(localStorage.getItem(CFG_KEY) || '{}'); } catch { return {}; }
+  }
+  function saveCfg(url, key) {
+    localStorage.setItem(CFG_KEY, JSON.stringify({
+      url: (url || '').trim().replace(/\/+$/, ''),
+      anonKey: (key || '').trim()
+    }));
+  }
+
+  window.mandiraCloud = {
+    setConfig: saveCfg,
+    getConfig: loadCfg,
+    async push(payload) {
+      const { url, anonKey } = loadCfg();
+      if (!url || !anonKey) throw new Error('URL veya anahtar girilmemiş.');
+      const endpoint = url + '/rest/v1/mandira_state?on_conflict=id';
+      const res = await fetch(endpoint, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'apikey': anonKey,
+          'Authorization': 'Bearer ' + anonKey,
+          'Prefer': 'resolution=merge-duplicates,return=representation'
+        },
+        body: JSON.stringify([{ id: ROW_ID, payload: payload, updated_at: new Date().toISOString() }])
+      });
+      if (!res.ok) throw new Error('Buluta gönderilemedi: ' + res.status);
+      return res.json();
+    },
+    async pull() {
+      const { url, anonKey } = loadCfg();
+      if (!url || !anonKey) throw new Error('URL veya anahtar girilmemiş.');
+      const endpoint = url + '/rest/v1/mandira_state?id=eq.' + ROW_ID + '&select=payload,updated_at';
+      const res = await fetch(endpoint, {
+        headers: { 'apikey': anonKey, 'Authorization': 'Bearer ' + anonKey }
+      });
+      if (!res.ok) throw new Error('Buluttan çekilemedi: ' + res.status);
+      const rows = await res.json();
+      return rows[0] || null;
+    }
+  };
+})();
+</script>
+<div id="mandiraCloudBar" style="position:fixed;right:14px;bottom:14px;z-index:9999;background:#0f172a;color:#fff;padding:10px 12px;border-radius:10px;font-family:sans-serif;font-size:12px;box-shadow:0 6px 20px rgba(0,0,0,.25);max-width:320px;">
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+    <strong>Bulut Senkron</strong>
+    <button type="button" onclick="mcToggle()" style="background:#1e293b;color:#fff;border:0;border-radius:6px;padding:4px 8px;cursor:pointer;">Ayar</button>
+  </div>
+  <div id="mcPanel" style="display:none;margin-top:8px;">
+    <input id="mcUrl" type="text" placeholder="https://...supabase.co" style="width:100%;box-sizing:border-box;margin-bottom:6px;padding:6px;border-radius:6px;border:0;">
+    <input id="mcKey" type="password" placeholder="sut_toplama anahtarı" style="width:100%;box-sizing:border-box;margin-bottom:6px;padding:6px;border-radius:6px;border:0;">
+    <div style="display:flex;gap:6px;">
+      <button type="button" onclick="mcSaveAndTest()" style="flex:1;background:#16a34a;color:#fff;border:0;border-radius:6px;padding:6px;cursor:pointer;">Kaydet & Test</button>
+      <button type="button" onclick="mcPullTest()" style="background:#2563eb;color:#fff;border:0;border-radius:6px;padding:6px;cursor:pointer;">Çek</button>
+    </div>
+    <div id="mcStatus" style="margin-top:6px;color:#cbd5e1;word-break:break-word;"></div>
+  </div>
+</div>
+<script>
+(function(){
+  function cfg(){ return (window.mandiraCloud && window.mandiraCloud.getConfig()) || {}; }
+  window.mcToggle = function(){
+    var p = document.getElementById('mcPanel');
+    var c = cfg();
+    document.getElementById('mcUrl').value = c.url || 'https://giccivpjulprtiowdyyb.supabase.co';
+    document.getElementById('mcKey').value = c.anonKey || '';
+    p.style.display = (p.style.display === 'none') ? 'block' : 'none';
+  };
+  window.mcSaveAndTest = async function(){
+    var st = document.getElementById('mcStatus');
+    try{
+      var u = document.getElementById('mcUrl').value.trim();
+      var k = document.getElementById('mcKey').value.trim();
+      window.mandiraCloud.setConfig(u, k);
+      st.textContent = 'Gönderiliyor...';
+      await window.mandiraCloud.push({ test: true, zaman: new Date().toISOString() });
+      st.textContent = 'Tamam: Supabase bağlantısı çalışıyor.';
+    }catch(e){ st.textContent = 'Hata: ' + e.message; }
+  };
+  window.mcPullTest = async function(){
+    var st = document.getElementById('mcStatus');
+    try{
+      st.textContent = 'Okunuyor...';
+      var r = await window.mandiraCloud.pull();
+      st.textContent = r ? ('Güncel: ' + r.updated_at) : 'Kayıt yok.';
+    }catch(e){ st.textContent = 'Hata: ' + e.message; }
+  };
+})();
+</script>
+</body>
+</html>
